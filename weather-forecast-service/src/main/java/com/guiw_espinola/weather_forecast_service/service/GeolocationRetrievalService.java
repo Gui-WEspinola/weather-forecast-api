@@ -2,12 +2,8 @@ package com.guiw_espinola.weather_forecast_service.service;
 
 import com.guiw_espinola.weather_forecast_service.exception.ZipCodeNotFoundException;
 import com.guiw_espinola.weather_forecast_service.integration.client.NominatimClient;
-import com.guiw_espinola.weather_forecast_service.integration.client.response.NominatimResponse;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.guiw_espinola.weather_forecast_service.integration.client.response.GeolocationResponse;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.NoSuchElementException;
 
 @Service
 public class GeolocationRetrievalService {
@@ -18,11 +14,11 @@ public class GeolocationRetrievalService {
         this.nominatimClient = nominatimClient;
     }
 
-    public List<NominatimResponse> getGeolocation(String zipCode) {
-        try {
-            return nominatimClient.search(zipCode,"US", "json", 1);
-        } catch (NoSuchElementException e) {
+    public GeolocationResponse getGeolocation(String zipCode) {
+        var results = nominatimClient.search(zipCode,"US", "json", 1, "MinhaAppClima/1.0");
+        if (results.isEmpty()) {
             throw new ZipCodeNotFoundException();
         }
+        return results.getFirst();
     }
 }
